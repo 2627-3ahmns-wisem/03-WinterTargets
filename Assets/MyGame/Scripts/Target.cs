@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Target : MonoBehaviour
@@ -16,6 +17,15 @@ public class Target : MonoBehaviour
     //border of the playing area (same values as the random spawn position in the GameManager)
     public float maxX = 365f;
     public float maxY = 202f;
+
+    //the three possible hit animations
+    public enum HitAnimationType { Puff, SpinUp, ShakeShrink }
+
+    //which hit animation this target type uses (set per prefab in the Inspector)
+    public HitAnimationType hitAnimation = HitAnimationType.Puff;
+
+    //duration of the hit animation in seconds
+    public float hitAnimationTime = 0.4f;
 
     //movement direction (length 1), chosen randomly at start
     private Vector2 direction;
@@ -37,6 +47,12 @@ public class Target : MonoBehaviour
 
     private void Update()
     {
+        //a hit target stops moving while its hit animation plays
+        if (wasHit)
+        {
+            return;
+        }
+
         //move: direction * speed * time since last frame
         //Time.deltaTime makes the speed independent of the frame rate
         Vector2 position = transform.localPosition;
@@ -68,8 +84,61 @@ public class Target : MonoBehaviour
         }
         wasHit = true;
 
-        //pass the points of this target to the GameManager
+        //pass the points of this target to the GameManager (the GameManager also plays the hit sound)
         gameManager.IncrementScore(points);
+
+        //no more clicks on this target during the animation
+        GetComponent<Collider2D>().enabled = false;
+
+        //start the hit animation, the target is removed at the end of it
+        StartCoroutine(HitAnimation());
+    }
+
+    //hit animation: depending on hitAnimation the target plays a different effect, then it is destroyed
+    private IEnumerator HitAnimation()
+    {
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
+        Vector3 startScale = transform.localScale;
+        Vector3 startPosition = transform.localPosition;
+        Color startColor = spriteRenderer.color;
+        float time = 0f;
+
+        while (time < hitAnimationTime)
+        {
+            time += Time.deltaTime;
+            float progress = Mathf.Clamp01(time / hitAnimationTime); // 0 -> 1
+            float alpha = 1f - progress;
+
+            switch (hitAnimation)
+            {
+                case HitAnimationType.Puff:
+                    //snowman: grows to 1.6 times the size and fades out ("puff")
+                    transform.localScale = startScale * (1f + 0.6f * progress);
+                    break;
+
+                case HitAnimationType.SpinUp:
+                    //present: spins once, jumps up and fades out
+                    transform.localRotation = Quaternion.Euler(0f, 0f, 360f * progress);
+                    transform.localPosition = startPosition + new Vector3(0f, 80f * progress, 0f);
+                    transform.localScale = startScale * (1f + 0.3f * progress);
+                    break;
+
+                case HitAnimationType.ShakeShrink:
+                    //ice block: shakes, shrinks to nothing and turns white ("cracks")
+                    float shake = 12f * (1f - progress);
+                    transform.localPosition = startPosition + new Vector3(Random.Range(-shake, shake), Random.Range(-shake, shake), 0f);
+                    transform.localScale = startScale * (1f - progress);
+                    startColor = Color.Lerp(startColor, Color.white, progress);
+                    alpha = 1f;
+                    break;
+            }
+
+            //fade out (alpha 1 -> 0)
+            spriteRenderer.color = new Color(startColor.r, startColor.g, startColor.b, alpha);
+
+            yield return null; // wait for the next frame
+        }
+
         Destroy(gameObject);
     }
 }

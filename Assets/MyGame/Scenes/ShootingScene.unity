@@ -519,7 +519,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.27941224, g: 0.25342646, b: 0.8018868, a: 1}
+  m_Color: {r: 0.04, g: 0.17, b: 0.38, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -598,7 +598,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.27941224, g: 0.25342646, b: 0.8018868, a: 1}
+  m_Color: {r: 0.04, g: 0.17, b: 0.38, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -677,7 +677,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.27941224, g: 0.25342646, b: 0.8018868, a: 1}
+  m_Color: {r: 0.04, g: 0.17, b: 0.38, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -864,7 +864,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a509cdfb2f2922741a2fb553fa9bd221, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 87152148d50841e49eb5be3faec815c5, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -921,6 +921,8 @@ MonoBehaviour:
   parentOfTargets: {fileID: 958871934}
   winSprite: {fileID: 73667832}
   scoreText: {fileID: 821733796}
+  hitSound: {fileID: 8300000, guid: 0e67feeb163343f084b046b2975ded6a, type: 3}
+  badHitSound: {fileID: 8300000, guid: 71b97b6eb45349549869f65c671a8fa9, type: 3}
   timeText: {fileID: 900000003}
   resultText: {fileID: 900000013}
   roundTime: 60

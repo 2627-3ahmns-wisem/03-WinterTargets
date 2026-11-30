@@ -119,3 +119,5 @@ MonoBehaviour:
   lifeTime: 3
   maxX: 365
   maxY: 202
+  hitAnimation: 1
+  hitAnimationTime: 0.5

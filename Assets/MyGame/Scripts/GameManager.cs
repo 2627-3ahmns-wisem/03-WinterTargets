@@ -16,6 +16,10 @@ public class GameManager : MonoBehaviour
     public GameObject winSprite;
     public Text scoreText;
 
+    //sound for a good hit (snowman, present) and for a bad hit (ice block, negative points)
+    public AudioClip hitSound;
+    public AudioClip badHitSound;
+
     //UI texts for the countdown and the result at the end of a round
     public Text timeText;
     public Text resultText;
@@ -178,6 +182,19 @@ public class GameManager : MonoBehaviour
 
         score += points;
         print(score);
+
+        //play the hit sound once, on top of the shooting sound:
+        //negative points -> error sound, otherwise -> power-up sound
+        AudioClip sound = hitSound;
+        if (points < 0)
+        {
+            sound = badHitSound;
+        }
+
+        if (sound != null)
+        {
+            GetComponent<AudioSource>().PlayOneShot(sound);
+        }
 
         scoreText.text = score.ToString();
     }
