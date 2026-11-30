@@ -51,3 +51,8 @@ Das vorhandene Spawning, der Score und der Sieg bei zehn Treffern sind **Ausgang
 |---|---|---|---|---|
 | `Sounds/freesound_community-power_up_grab-88510.mp3` | Treffer auf Schneemann/Geschenk | mazk1985 (Freesound), hochgeladen von freesound_community | [Pixabay – power_up_grab](https://pixabay.com/sound-effects/film-special-effects-power-up-grab-88510/) | Pixabay Content License |
 | `Sounds/freesound_community-error-83494.mp3` | Treffer auf Eisblock | fisch12345 (Freesound), hochgeladen von freesound_community | [Pixabay – error](https://pixabay.com/sound-effects/film-special-effects-error-83494/) | Pixabay Content License |
+
+### Bilder
+| Datei | Verwendung | Urheber | Quelle | Lizenz |
+|---|---|---|---|---|
+| `Sprites/winter-background.png` | Winterlicher Hintergrund | Adobe Stock (Urheber nicht bekannt) | [Adobe Stock – Suche „cartoon winter landscape“](https://stock.adobe.com/search?k=cartoon+winter+landscape) | Adobe-Stock-Lizenz (lizenzpflichtig) |
