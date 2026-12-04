@@ -37,6 +37,11 @@ public class GameManager : MonoBehaviour
     //game state: true while a round is running, false after the time is up
     private bool isRunning = false;
 
+    //counts how often each target type was spawned in this round (for testing the spawn distribution)
+    private int snowmanCount = 0;
+    private int iceBlockCount = 0;
+    private int presentCount = 0;
+
     private void Start()
     {
         //check that the probabilities add up to 100 %
@@ -86,6 +91,10 @@ public class GameManager : MonoBehaviour
         timeLeft = roundTime;
         isRunning = true;
 
+        snowmanCount = 0;
+        iceBlockCount = 0;
+        presentCount = 0;
+
         scoreText.text = score.ToString();
         UpdateTimeText();
         resultText.text = "";
@@ -105,6 +114,9 @@ public class GameManager : MonoBehaviour
     {
         isRunning = false;
         CancelInvoke("Spawn");
+
+        //test output: how many targets of each type were spawned in this round
+        Debug.Log("Spawns this round - snowman: " + snowmanCount + ", ice block: " + iceBlockCount + ", present: " + presentCount);
 
         //remove the targets that are still on the screen
         foreach (Transform child in parentOfTargets.transform)
@@ -159,14 +171,17 @@ public class GameManager : MonoBehaviour
 
         if (randomValue < snowmanChance)
         {
+            snowmanCount++;
             return snowmanPrefab;
         }
         else if (randomValue < snowmanChance + iceBlockChance)
         {
+            iceBlockCount++;
             return iceBlockPrefab;
         }
         else
         {
+            presentCount++;
             return presentPrefab;
         }
     }
