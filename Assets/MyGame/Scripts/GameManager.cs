@@ -29,6 +29,11 @@ public class GameManager : MonoBehaviour
     public Text timeText;
     public Text resultText;
 
+    //combo: hits in a row. From comboMinHits hits in a row every hit gives comboBonus extra points
+    public Text comboText;
+    public int comboMinHits = 3;
+    public int comboBonus = 5;
+
     //length of one round in seconds
     public float roundTime = 60f;
 
@@ -44,6 +49,13 @@ public class GameManager : MonoBehaviour
 
     //power-up state: remaining time of the double points (0 = not active)
     private float powerUpTimeLeft = 0f;
+
+    //current number of hits in a row
+    private int combo = 0;
+
+    //frame number of the last hit. Unity calls OnMouseDown (hit) before Update,
+    //so in Update we can check if the click of this frame already hit a target.
+    private int lastHitFrame = -1;
 
     //counts how often each target type was spawned in this round (for testing the spawn distribution)
     private int snowmanCount = 0;
@@ -91,6 +103,12 @@ public class GameManager : MonoBehaviour
             if (Input.GetMouseButtonDown(0))
             {
                 gameObject.GetComponent<AudioSource>().Play();
+
+                //miss detection: the click did not hit a target in this frame
+                if (lastHitFrame != Time.frameCount)
+                {
+                    RegisterMiss();
+                }
             }
         }
         else
@@ -110,6 +128,8 @@ public class GameManager : MonoBehaviour
         timeLeft = roundTime;
         isRunning = true;
         powerUpTimeLeft = 0f;
+        combo = 0;
+        UpdateComboText(0);
 
         snowmanCount = 0;
         iceBlockCount = 0;
@@ -135,6 +155,8 @@ public class GameManager : MonoBehaviour
         isRunning = false;
         CancelInvoke("Spawn");
         powerUpTimeLeft = 0f;
+        combo = 0;
+        UpdateComboText(0);
 
         //test output: how many targets of each type were spawned in this round
         Debug.Log("Spawns this round - snowman: " + snowmanCount + ", ice block: " + iceBlockCount + ", present: " + presentCount);
@@ -181,6 +203,9 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
+
+        //the power-up counts as a hit (no miss), the combo stays as it is
+        lastHitFrame = Time.frameCount;
 
         powerUpTimeLeft = powerUpDuration;
         Debug.Log("Power-up started - double points for " + powerUpDuration + " s");
@@ -260,13 +285,32 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        //remember that this frame's click was a hit (used for the miss detection in Update)
+        lastHitFrame = Time.frameCount;
+
         //power-up active: positive points count double (negative points stay normal)
         if (IsPowerUpActive() && points > 0)
         {
             points = points * 2;
         }
 
-        score += points;
+        //combo: a good target increases the combo, a bad target (ice block) resets it
+        int bonus = 0;
+        if (points > 0)
+        {
+            combo++;
+            if (combo >= comboMinHits)
+            {
+                bonus = comboBonus;
+            }
+        }
+        else
+        {
+            combo = 0;
+        }
+        UpdateComboText(bonus);
+
+        score += points + bonus;
         print(score);
 
         //play the hit sound once, on top of the shooting sound:
@@ -283,5 +327,43 @@ public class GameManager : MonoBehaviour
         }
 
         scoreText.text = score.ToString();
+    }
+
+    //a click that hit nothing: the combo is reset
+    private void RegisterMiss()
+    {
+        if (combo > 0)
+        {
+            Debug.Log("Miss - combo reset (was " + combo + ")");
+        }
+        combo = 0;
+        UpdateComboText(0);
+    }
+
+    //shows the combo, from comboMinHits hits in a row also the bonus of the last hit
+    private void UpdateComboText(int bonus)
+    {
+        if (comboText == null)
+        {
+            return;
+        }
+
+        if (combo == 0)
+        {
+            comboText.text = "";
+        }
+        else if (bonus > 0)
+        {
+            comboText.text = "Combo x" + combo + "  +" + bonus + " Bonus!";
+        }
+        else
+        {
+            comboText.text = "Combo x" + combo;
+        }
+    }
+
+    public int GetCombo()
+    {
+        return combo;
     }
 }
