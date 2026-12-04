@@ -8,6 +8,9 @@ public class Target : MonoBehaviour
     //points for hitting this target (can be negative, e.g. ice block = -10)
     public int points = 10;
 
+    //true for the power-up target: it gives no points but starts double points for a short time
+    public bool isPowerUp = false;
+
     //movement speed in units per second (local units of the parent object)
     public float moveSpeed = 150f;
 
@@ -84,8 +87,16 @@ public class Target : MonoBehaviour
         }
         wasHit = true;
 
-        //pass the points of this target to the GameManager (the GameManager also plays the hit sound)
-        gameManager.IncrementScore(points);
+        if (isPowerUp)
+        {
+            //power-up: start double points in the GameManager
+            gameManager.ActivatePowerUp();
+        }
+        else
+        {
+            //pass the points of this target to the GameManager (the GameManager also plays the hit sound)
+            gameManager.IncrementScore(points);
+        }
 
         //no more clicks on this target during the animation
         GetComponent<Collider2D>().enabled = false;

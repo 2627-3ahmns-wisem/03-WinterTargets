@@ -12,6 +12,11 @@ public class GameManager : MonoBehaviour
     public int snowmanChance = 60;   // 60 % -> common
     public int iceBlockChance = 30;  // 30 % -> less common
     public int presentChance = 10;   // 10 % -> rare
+
+    //power-up: rare extra target, doubles all positive points for a short time
+    public GameObject powerUpPrefab;
+    public int powerUpChance = 5;            // 5 % of all spawns are a power-up
+    public float powerUpDuration = 5f;       // seconds
     public GameObject parentOfTargets;
     public GameObject winSprite;
     public Text scoreText;
@@ -37,6 +42,9 @@ public class GameManager : MonoBehaviour
     //game state: true while a round is running, false after the time is up
     private bool isRunning = false;
 
+    //power-up state: remaining time of the double points (0 = not active)
+    private float powerUpTimeLeft = 0f;
+
     //counts how often each target type was spawned in this round (for testing the spawn distribution)
     private int snowmanCount = 0;
     private int iceBlockCount = 0;
@@ -59,6 +67,17 @@ public class GameManager : MonoBehaviour
         {
             //count down the time (Time.deltaTime = seconds since the last frame)
             timeLeft -= Time.deltaTime;
+
+            //count down the power-up, when it reaches 0 the normal points are back
+            if (powerUpTimeLeft > 0f)
+            {
+                powerUpTimeLeft -= Time.deltaTime;
+                if (powerUpTimeLeft <= 0f)
+                {
+                    powerUpTimeLeft = 0f;
+                    Debug.Log("Power-up ended - normal points again");
+                }
+            }
 
             if (timeLeft <= 0f)
             {
@@ -90,6 +109,7 @@ public class GameManager : MonoBehaviour
         score = 0;
         timeLeft = roundTime;
         isRunning = true;
+        powerUpTimeLeft = 0f;
 
         snowmanCount = 0;
         iceBlockCount = 0;
@@ -114,6 +134,7 @@ public class GameManager : MonoBehaviour
     {
         isRunning = false;
         CancelInvoke("Spawn");
+        powerUpTimeLeft = 0f;
 
         //test output: how many targets of each type were spawned in this round
         Debug.Log("Spawns this round - snowman: " + snowmanCount + ", ice block: " + iceBlockCount + ", present: " + presentCount);
@@ -136,15 +157,48 @@ public class GameManager : MonoBehaviour
     }
 
     //shows the remaining time in whole seconds (rounded up, so 0.3 s still shows 1)
+    //while the power-up is active, its remaining time is shown below
     private void UpdateTimeText()
     {
         timeText.text = "Zeit: " + Mathf.CeilToInt(timeLeft);
+
+        if (IsPowerUpActive())
+        {
+            timeText.text += "\nx2: " + Mathf.CeilToInt(powerUpTimeLeft) + " s";
+        }
     }
 
     //is used by the Target class to check if hits still count
     public bool IsRunning()
     {
         return isRunning;
+    }
+
+    //starts the power-up (called by the Target class), hitting it again restarts the 5 seconds
+    public void ActivatePowerUp()
+    {
+        if (!isRunning)
+        {
+            return;
+        }
+
+        powerUpTimeLeft = powerUpDuration;
+        Debug.Log("Power-up started - double points for " + powerUpDuration + " s");
+
+        if (hitSound != null)
+        {
+            GetComponent<AudioSource>().PlayOneShot(hitSound);
+        }
+    }
+
+    public bool IsPowerUpActive()
+    {
+        return powerUpTimeLeft > 0f;
+    }
+
+    public float GetPowerUpTimeLeft()
+    {
+        return powerUpTimeLeft;
     }
 
     //Spawn a target at a random position within a specified x and y range.
@@ -157,7 +211,18 @@ public class GameManager : MonoBehaviour
 
         Vector2 random2DPosition = new Vector2(randomX, randomY);
 
-        GameObject newTarget = Instantiate(ChooseTargetType(), parentOfTargets.transform);
+        //rare power-up: checked first, otherwise one of the normal target types (60/30/10)
+        GameObject prefab;
+        if (powerUpPrefab != null && Random.Range(0, 100) < powerUpChance)
+        {
+            prefab = powerUpPrefab;
+        }
+        else
+        {
+            prefab = ChooseTargetType();
+        }
+
+        GameObject newTarget = Instantiate(prefab, parentOfTargets.transform);
         newTarget.transform.localPosition = random2DPosition;
     }
 
@@ -193,6 +258,12 @@ public class GameManager : MonoBehaviour
         if (!isRunning)
         {
             return;
+        }
+
+        //power-up active: positive points count double (negative points stay normal)
+        if (IsPowerUpActive() && points > 0)
+        {
+            points = points * 2;
         }
 
         score += points;
