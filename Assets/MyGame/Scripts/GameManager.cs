@@ -3,68 +3,66 @@ using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
-    //the three target types (prefabs), set in the Inspector
+   
     public GameObject snowmanPrefab;
     public GameObject iceBlockPrefab;
     public GameObject presentPrefab;
 
-    //spawn probabilities in percent (must add up to 100)
-    public int snowmanChance = 60;   // 60 % -> common
-    public int iceBlockChance = 30;  // 30 % -> less common
-    public int presentChance = 10;   // 10 % -> rare
+    
+    public int snowmanChance = 60;   
+    public int iceBlockChance = 30;  
+    public int presentChance = 10;   
 
-    //power-up: rare extra target, doubles all positive points for a short time
+   
     public GameObject powerUpPrefab;
-    public int powerUpChance = 5;            // 5 % of all spawns are a power-up
-    public float powerUpDuration = 5f;       // seconds
+    public int powerUpChance = 5;            
+    public float powerUpDuration = 5f;       
     public GameObject parentOfTargets;
     public GameObject winSprite;
     public Text scoreText;
 
-    //sound for a good hit (snowman, present) and for a bad hit (ice block, negative points)
+    
     public AudioClip hitSound;
     public AudioClip badHitSound;
 
-    //UI texts for the countdown and the result at the end of a round
+    
     public Text timeText;
     public Text resultText;
 
-    //combo: hits in a row. From comboMinHits hits in a row every hit gives comboBonus extra points
+    
     public Text comboText;
     public int comboMinHits = 3;
     public int comboBonus = 5;
 
-    //length of one round in seconds
+    
     public float roundTime = 60f;
 
-    //score needed to "win" a round. The round does NOT end early anymore:
-    //it always runs the full time, at the end it is checked whether winScore was reached.
+    
     public int winScore = 100;
 
     private int score = 0;
     private float timeLeft;
 
-    //game state: true while a round is running, false after the time is up
+    
     private bool isRunning = false;
 
-    //power-up state: remaining time of the double points (0 = not active)
+   
     private float powerUpTimeLeft = 0f;
 
-    //current number of hits in a row
+    
     private int combo = 0;
 
-    //frame number of the last hit. Unity calls OnMouseDown (hit) before Update,
-    //so in Update we can check if the click of this frame already hit a target.
+    
     private int lastHitFrame = -1;
 
-    //counts how often each target type was spawned in this round (for testing the spawn distribution)
+    
     private int snowmanCount = 0;
     private int iceBlockCount = 0;
     private int presentCount = 0;
 
     private void Start()
     {
-        //check that the probabilities add up to 100 %
+        
         if (snowmanChance + iceBlockChance + presentChance != 100)
         {
             Debug.LogWarning("Spawn probabilities do not add up to 100 %!");
@@ -77,10 +75,10 @@ public class GameManager : MonoBehaviour
     {
         if (isRunning)
         {
-            //count down the time (Time.deltaTime = seconds since the last frame)
+            
             timeLeft -= Time.deltaTime;
 
-            //count down the power-up, when it reaches 0 the normal points are back
+            
             if (powerUpTimeLeft > 0f)
             {
                 powerUpTimeLeft -= Time.deltaTime;
